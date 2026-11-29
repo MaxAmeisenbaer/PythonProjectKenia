@@ -3,7 +3,7 @@ import copy
 MASTER_STATIONS = ["Air","Cha","Chi","Fin","Fun","KFS","Kur","NF","SHA","TF2","TTP","WSH"]
 
 MASTER_MEASUREMENTS = {
-    "Air": ["dir", "ec15", "gust", "par", "prec", "rh", "stemp15", "temp", "vwc15", "wind"],
+    "Air": ["par", "prec", "rh", "temp"],
     "Cha": ["prec"],
     "Chi": ["prec"],
     "Fin": ["prec"],
