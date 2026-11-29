@@ -82,7 +82,7 @@ def _objective(trial, data, n_features, n_targets, euclidean: bool = False):
     num_layers    = trial.suggest_categorical("num_layers",    [1, 2, 3])
     batch_size    = trial.suggest_categorical("batch_size",    [32, 64])
     seq_length    = trial.suggest_categorical("seq_length",    [6, 18, 72])
-    epochs        = trial.suggest_categorical("epochs",        [20, 30, 50, 70])
+    epochs        = trial.suggest_categorical("epochs",        [70])
     nodes_dense   = trial.suggest_categorical("nodes_dense",   [0, 32, 64])
 
     # --- Prepare data ---
