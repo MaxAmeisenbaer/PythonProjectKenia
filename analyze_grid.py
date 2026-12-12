@@ -278,19 +278,30 @@ def section_decision(df, metric, mmd, paired, report):
     pooled = paired[paired["cell"].str.startswith("pooled")].iloc[0]
     sigma = pooled_sigma(df, metric)
 
-    signs = {np.sign(r) for r in rows["median"] if not np.isnan(r)}
-    cond1 = len(signs) == 1 and 0.0 not in signs
+    # Condition 1 is checked under BOTH summary statistics. The plan does not
+    # say which one, and with n=5 the mean is not robust to one odd seed, so
+    # the conservative reading (both must agree) is used for the verdict.
+    def one_sign(col):
+        s = {np.sign(v) for v in rows[col] if not np.isnan(v)}
+        return (len(s) == 1 and 0.0 not in s), s
+
+    cond1_med, signs_med = one_sign("median")
+    cond1_mean, signs_mean = one_sign("mean")
+    cond1 = cond1_med and cond1_mean
     cond2 = bool(abs(pooled["median"]) > sigma) if not np.isnan(sigma) else False
     cond3 = bool(abs(pooled["median"]) > mmd)
 
     report.append(f"  pooled seed sigma (within-cell) : {num(sigma)}")
     report.append(f"  pooled median paired difference : {snum(pooled['median'])}")
-    report.append("  per-config median differences   : "
-                  + ", ".join(f"{c}={snum(m)}"
-                              for c, m in zip(rows["cell"], rows["median"])))
+    report.append(f"  pooled mean   paired difference : {snum(pooled['mean'])}")
+    report.append("  per-config differences          : "
+                  + ", ".join(f"{c}: median={snum(m)}, mean={snum(u)}"
+                              for c, m, u in zip(rows["cell"], rows["median"],
+                                                 rows["mean"])))
     report.append(f"  [1] same sign at all configs    : "
-                  f"{'PASS' if cond1 else 'FAIL'}  ("
-                  f"{', '.join('+' if s > 0 else '-' for s in sorted(signs)) or 'n/a'})")
+                  f"{'PASS' if cond1 else 'FAIL'}  "
+                  f"(median {'+' if signs_med == {1} else '-' if signs_med == {-1} else 'mixed'}"
+                  f", mean {'+' if signs_mean == {1} else '-' if signs_mean == {-1} else 'mixed'})")
     report.append(f"  [2] |median diff| > sigma       : "
                   f"{'PASS' if cond2 else 'FAIL'}  "
                   f"({num(abs(pooled['median']))} vs {num(sigma)})")
@@ -298,7 +309,12 @@ def section_decision(df, metric, mmd, paired, report):
                   f"{'PASS' if cond3 else 'FAIL'}  "
                   f"({num(abs(pooled['median']))} vs {mmd:g})")
 
-    if not cond1:
+    if not cond1 and cond1_med != cond1_mean:
+        report.append("  VERDICT: NO WINNER - and note that sign agreement itself is")
+        report.append("           not robust: the means and the medians disagree, so")
+        report.append("           'no interaction' cannot be established either. Report")
+        report.append("           both rows with the per-seed differences.")
+    elif not cond1:
         report.append("  VERDICT: CONFIG-DEPENDENT - the loss effect changes sign")
         report.append("           between configs. Report both rows, claim no "
                       "winner.")
