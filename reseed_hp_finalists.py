@@ -31,8 +31,6 @@ import os
 
 import numpy as np
 import optuna
-import torch
-from torch.utils.data import DataLoader
 
 from data_prepro import prepare_data_arrays, make_dataloaders
 from evaluate_model import calculate_all_metrics
@@ -223,7 +221,8 @@ def main():
         cfg = dict(trial.params)
         for seed in seeds:
             set_seed(seed)
-            train_ds, val_ds, test_ds = make_dataloaders(
+            # make_dataloaders() returns *loaders*, not datasets.
+            train_loader, val_loader, test_loader = make_dataloaders(
                 data["x_train"], data["x_val"], data["x_test"],
                 data["y_train"], data["y_val"], data["y_test"],
                 data["y_train_mask"], data["y_val_mask"], data["y_test_mask"],
@@ -243,17 +242,16 @@ def main():
             )
             history = train_model(
                 model=model,
-                train_loader=train_ds,
-                val_loader=val_ds,
+                train_loader=train_loader,
+                val_loader=val_loader,
                 optimizer=optimizer,
                 loss_fn=loss_fn,
                 epochs=cfg["epochs"],
                 patience=5,
             )
-            test_loader = DataLoader(
-                test_ds, batch_size=cfg["batch_size"], shuffle=False,
-                num_workers=args.num_workers,
-            )
+            # test_loader already is a DataLoader - do not wrap it again.
+            # train_model() restores the best-val-loss weights, so these metrics
+            # describe the same checkpoint the tuning objective selected.
             # Aggregate metrics + nitrate-only aggregate (*_nit) + per-target
             # values (KGE_NF_nit, KGE_SHA_disch, ...). The per-target table is
             # what shows *which* targets gain and lose.
