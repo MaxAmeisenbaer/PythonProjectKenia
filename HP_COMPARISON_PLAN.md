@@ -373,3 +373,38 @@ minutes_per_trial = elapsed / 5      total ≈ 240 × minutes_per_trial
 
 Log start/end per arm in a `runs.md` table; a crashed arm is resumable via the
 top-up rule, so treat the DB as the state and the shell as disposable.
+
+---
+
+## Amendments (documented, dated 2026-12-12)
+
+Amendments to the pre-registered protocol. Recorded here *before* the affected
+results were analysed, with the reason, so the thesis can state what was fixed in
+advance and what changed.
+
+1. **Benchmark finalists are trials 44 (C_MSE) and 16 (C_EUC)** — not the
+   placeholder numbers in §7 — and `disch` uses 42 (C_MSE) plus **two**
+   Euclidean configs, 36 and 60. Reason: in `disch_euclidean` the best trial is a
+   singleton (nodes 20 / lr 1e-2 / batch 32) while trials 52–60 form a different
+   region (nodes 50 / lr 1e-4 / batch 64), so one config does not represent that
+   arm. `benchmark_euclidean` needed no second config because its top-5 trials are
+   the *same* config repeated. Budget becomes 20 (benchmark) + 30 (disch) = 50 runs.
+
+2. **`disch` is extended from 5 to 8 fresh seeds** (seeds 1005–1007, appended to
+   the same CSV). Reason: with n=5 paired differences the smallest attainable
+   two-sided Wilcoxon p is 2/2^5 = 0.0625, so condition 1 of the §8 rule could
+   never be supported by a significance claim, however consistent the signs. The
+   reason is the test's resolution, not the observed effect. Benchmark stays at 5
+   seeds: it already fails conditions 1–3 at 5 seeds and the benchmark is the
+   confirmatory "does the loss matter for nitrate at all" scenario. The 8-seed
+   `disch` analysis is reported as a robustness check on the 5-seed primary one.
+
+3. **`KGE_nit` is the primary endpoint for `disch`**; for `benchmark` `KGE_nit`
+   equals `KGE` (all three targets are nitrate), so the two are interchangeable
+   there and both are reported.
+
+4. **Two aborted trials are recorded as FAIL, not deleted.** `disch` trial 1 and
+   `disch_euclidean` trial 2 were left RUNNING by crashed processes; they carry no
+   value, were never used by TPE, and are marked FAIL for an accurate record.
+   Trial budgets are therefore 60 completed per arm (61 in `disch_euclidean`,
+   whose first run completed two trials before dying) and 60/60/61/60 overall.
