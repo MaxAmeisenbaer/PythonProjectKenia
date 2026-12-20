@@ -1,0 +1,56 @@
+[
+  {
+    "id": "C_MSE_t42",
+    "scenario": "disch",
+    "study": "lstm_tuning_disch",
+    "trial_number": 42,
+    "tuned_loss": "mse",
+    "study_value": 0.028314526979073624,
+    "model_config": {
+      "nodes_lstm": 50,
+      "nodes_dense": 0,
+      "dropout": 0.5,
+      "learning_rate": 0.001,
+      "num_layers": 1,
+      "batch_size": 64,
+      "seq_length": 18,
+      "epochs": 70
+    }
+  },
+  {
+    "id": "C_EUC-a_t36",
+    "scenario": "disch",
+    "study": "lstm_tuning_disch_euclidean",
+    "trial_number": 36,
+    "tuned_loss": "euclidean",
+    "study_value": 0.015430737074902319,
+    "model_config": {
+      "nodes_lstm": 20,
+      "nodes_dense": 0,
+      "dropout": 0.1,
+      "learning_rate": 0.01,
+      "num_layers": 1,
+      "batch_size": 32,
+      "seq_length": 6,
+      "epochs": 70
+    }
+  },
+  {
+    "id": "C_EUC-b_t60",
+    "scenario": "disch",
+    "study": "lstm_tuning_disch_euclidean",
+    "trial_number": 60,
+    "tuned_loss": "euclidean",
+    "study_value": 0.0158425837481759,
+    "model_config": {
+      "nodes_lstm": 50,
+      "nodes_dense": 32,
+      "dropout": 0.1,
+      "learning_rate": 0.0001,
+      "num_layers": 1,
+      "batch_size": 64,
+      "seq_length": 6,
+      "epochs": 70
+    }
+  }
+]

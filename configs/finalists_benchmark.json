@@ -1,0 +1,38 @@
+[
+  {
+    "id": "C_MSE_t44",
+    "scenario": "benchmark",
+    "study": "lstm_tuning_benchmark",
+    "trial_number": 44,
+    "tuned_loss": "mse",
+    "study_value": 0.04098161616176367,
+    "model_config": {
+      "nodes_lstm": 20,
+      "nodes_dense": 0,
+      "dropout": 0.3,
+      "learning_rate": 0.01,
+      "num_layers": 1,
+      "batch_size": 64,
+      "seq_length": 72,
+      "epochs": 70
+    }
+  },
+  {
+    "id": "C_EUC_t16",
+    "scenario": "benchmark",
+    "study": "lstm_tuning_benchmark_euclidean",
+    "trial_number": 16,
+    "tuned_loss": "euclidean",
+    "study_value": 0.030349926771620878,
+    "model_config": {
+      "nodes_lstm": 50,
+      "nodes_dense": 0,
+      "dropout": 0.5,
+      "learning_rate": 0.01,
+      "num_layers": 1,
+      "batch_size": 64,
+      "seq_length": 6,
+      "epochs": 70
+    }
+  }
+]
