@@ -69,9 +69,16 @@ full numeric report.
 
 ## High priority
 
-- [ ] **Draft the Results/Discussion section from `GRID_FINDINGS.md`, including
+- [x] **Draft the Results/Discussion section from `GRID_FINDINGS.md`, including
       the power statement and the `NF_nit` caveat — this is the deliverable that
       actually needs writing.**
+      **Done 2026-12-20: appended as `GRID_FINDINGS.md` §8** (English, Phase 3
+      grid study only, citation placeholders `[Ref: …]`, tables 8.1–8.9,
+      references to Figs. 1–5, `NF_nit` diagnosis flagged as placeholder).
+      While writing it, a bug in the winner's-curse table surfaced (the fresh
+      validation loss had been averaged over both losses, mixing objective
+      scales); fixed in `analyze_grid.py` / `create_figures.py`, report and
+      Fig. 5 regenerated, `GRID_FINDINGS.md` §4.3 corrected.
       Content to cover, in this order:
       1. The answer: no loss effect larger than ≈0.02 KGE is detectable —
          benchmark +0.0071 mean / +0.0138 median (σ = 0.0191), disch +0.0054 /
@@ -83,7 +90,8 @@ full numeric report.
          not the causal estimate).
       3. The four secondary findings: `NF_nit` (see urgent item), the NSE
          anomaly (`NSE_NF_nit`, ΔMSE ≈ 0.0028 invisible in RMSE), the winner's
-         curse (ratios 1.05/0.89 vs 1.33/1.80/1.49), and training length being
+         curse (same-loss ratios 1.07–1.19 MSE vs 1.13–1.50 Euclidean; every
+         arm optimistic, no clean split by loss), and training length being
          driven by LR rather than by the loss.
       4. Power statement: Δ ≈ 2.8σ/√n → 0.02 KGE is resolvable with n = 8, 0.026
          with n = 5; 0.01 KGE would need ~30 seeds/cell. State explicitly that
@@ -174,9 +182,11 @@ full numeric report.
       only one trained at `lr = 1e-4` (Δ = −0.023 KGE, 2/8 seeds), while every
       configuration at `lr >= 1e-3` is positive (+0.015 … +0.025). With one
       configuration per LR bucket this is a hypothesis, not a result
-      (`GRID_FINDINGS.md` §4.4). The Euclidean loss scales the gradient by
-      ≈`2·mean RMSE`, so the same nominal learning rate is a different effective
-      step size — a plausible mechanism for the sign flip.
+      (`GRID_FINDINGS.md` §4.4). Because L_EUCL = (mean_t √MSE_t)², the gradient
+      reweights target t relative to global MSE by a factor proportional to
+      1/√MSE_t (and L_EUCL ≤ L_MSE by Jensen), so the same nominal learning rate
+      is a different effective step size and direction — a plausible mechanism
+      for the sign flip.
       Experiment: take one configuration (e.g. benchmark C_EUC, trial 16) and
       vary **only** the learning rate over {1e-3, 1e-2, 3e-2} × both losses,
       5 seeds each → 2 × 3 × 5 = 30 runs (~30–60 min, runs stop at 9–25 epochs).

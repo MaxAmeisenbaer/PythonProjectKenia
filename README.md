@@ -119,6 +119,16 @@ Arguments:
 - `--nitrate-only-metrics`: additionally log nitrate-only metrics (suffix `_nit`)
 - `--per-target-metrics`: additionally log metrics for each individual target
 - `--euclidean`: use the per-target Euclidean loss instead of the global MSE
+- `--both-losses`: train every config/seed twice (global MSE and Euclidean loss)
+- `--config PATH`: JSON file with model hyperparameters; accepts a single
+  config or a list (see `configs/finalists_benchmark.json` and
+  `configs/finalists_disch.json` for the concluded finalists)
+- `--seed SEED [SEED ...]`: random seed(s); several seeds repeat each config
+  (default: `42`)
+- `--outdir DIR`: base output directory for config-driven/repeated runs; each
+  run writes into its own subfolder `<config_id>__<loss>__seed<seed>/`
+  containing the model checkpoint, split boundaries, full predictions, and
+  metadata
 
 The same settings can still be passed programmatically:
 
@@ -128,12 +138,40 @@ from lstm_main import run
 run(scenario="benchmark")
 run(scenario="disch", nitrate_only_metrics=True, per_target_metrics=True)
 run(scenario="disch", euclidean=True)
+run(scenario="benchmark", model_config={...}, seed=1000,
+    output_dir="models/finalists/benchmark/my_run", model_name="my_run")
 ```
 
 Training and evaluation write:
-- model checkpoints and split boundaries to `models/<config_name>/`
+- model checkpoints and split boundaries to `models/<config_name>/` (or the
+  chosen per-run output folder)
 - full-dataset predictions and metadata to the same folder
 - one row per trained model to `model_log.xlsx`
+
+Example: run all concluded finalist configs on both losses and fresh seeds:
+
+```bash
+python lstm_main.py --scenario benchmark --config configs/finalists_benchmark.json \
+  --seed 1000 1001 1002 1003 1004 --both-losses \
+  --nitrate-only-metrics --per-target-metrics --outdir models/finalists/benchmark
+
+python lstm_main.py --scenario disch --config configs/finalists_disch.json \
+  --seed 1000 1001 1002 1003 1004 1005 1006 1007 --both-losses \
+  --nitrate-only-metrics --per-target-metrics --outdir models/finalists/disch
+```
+
+The preprocessing runs once per scenario and is reused across all runs.
+
+Each invocation also writes a summary CSV to `<outdir>/grid_<scenario>.csv`
+(here: `models/finalists/benchmark/grid_benchmark.csv` and
+`models/finalists/disch/grid_disch.csv`), with one row per run. Its columns
+match the earlier grid CSVs (`study`, `scenario`, `loss`, `config`,
+`trial_number`, `study_value`, `seed`, `epochs_used`, `val_loss_best`,
+`val_kge_best`, all metrics incl. `*_nit` and per-target columns, and `hp_*`),
+plus `config_id`, `model_name`, and `output_dir`, so `analyze_grid.py` accepts
+it directly and `create_figures.py --grid --input-dir <outdir> --scenario
+<scenario>` works without renaming. A plain legacy single run appends to
+`models/<config_name>/grid_<scenario>.csv`.
 
 ### 3. Visualization
 

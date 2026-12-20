@@ -383,7 +383,16 @@ def section_training(df, report):
 
 def section_winners_curse(df, report):
     report.append("\n=== winner's curse: study value vs fresh-seed val loss ===")
-    t = (df.groupby("cell")
+    report.append("(fresh runs use the same loss the study was tuned under; the "
+                  "two objective scales are not comparable)")
+    g = df.copy()
+    g["tuned_loss"] = np.where(g["study"].astype(str).str.endswith("_euclidean"),
+                                "euclidean", "mse")
+    # The study value is on the tuning arm's own objective scale, so the fresh
+    # comparison must use the runs trained with that same loss.  Averaging in
+    # the other loss would mix MSE-like and Euclidean-like scales inside a cell.
+    g = g[g["loss"] == g["tuned_loss"]]
+    t = (g.groupby("cell")
            .agg(study_value=("study_value", "first"),
                 fresh_val_loss=("val_loss_best", "mean"),
                 fresh_sd=("val_loss_best", "std"))
