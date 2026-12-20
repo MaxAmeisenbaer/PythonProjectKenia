@@ -384,8 +384,8 @@ LABELS = {
         "fig5_tuned": "best value seen while tuning (one seed)",
         "fig5_fresh": "mean over the fresh seeds",
         "fig5_ratio": "×{ratio:.2f}",
-        "fig5_sub": "Only the ratio within one group is meaningful - "
-                    "the two losses optimise different objective scales.",
+        "fig5_sub": "Each group is shown on the objective scale it was tuned under - "
+                    "only the ratio within a group is meaningful.",
         "cap_fig1": "{scen}, {n} random seeds per point. Dots are means over seeds, "
                     "whiskers +/-1 SD, small dots are the individual seeds; the grey "
                     "band is the spread of a single cell caused by the seed alone "
@@ -398,7 +398,9 @@ LABELS = {
                     "pre-registered minimum meaningful difference of {mmd:.3f}. "
                     "The pooled row is descriptive only: it averages configurations "
                     "with opposing signs and is therefore not a single effect.",
-        "cap_fig5": "A ratio above 1 means the tuning score was optimistic.",
+        "cap_fig5": "A ratio above 1 means the tuning score was optimistic; the "
+                    "fresh-seed bar re-trains the same configuration with the same "
+                    "loss the tuning used.",
         "caption_file": "Figure captions",
         "caption_letters": "Letters A, B, C label the tuned configurations; the loss in "
                            "brackets is the one used during hyperparameter tuning. Each "
@@ -444,8 +446,9 @@ LABELS = {
         "fig5_tuned": "bester Wert beim Tuning (ein Startwert)",
         "fig5_fresh": "Mittelwert über die neuen Startwerte",
         "fig5_ratio": "×{ratio:.2f}",
-        "fig5_sub": "Nur das Verhältnis innerhalb einer Gruppe ist aussagekräftig - "
-                    "die beiden Losses haben unterschiedliche Zielskalen.",
+        "fig5_sub": "Jede Gruppe ist auf der Zielskala dargestellt, unter der sie "
+                    "optimiert wurde - nur das Verhältnis innerhalb einer Gruppe ist "
+                    "aussagekräftig.",
         "cap_fig1": "{scen}, {n} zufällige Startwerte pro Punkt. Punkte = Mittelwerte "
                     "über die Startwerte, Balken = +/-1 SD, kleine Punkte = einzelne "
                     "Startwerte; das graue Band ist die Streuung einer Zelle allein "
@@ -459,7 +462,9 @@ LABELS = {
                     "Differenz von {mmd:.3f}. Die gepoolte Zeile ist nur deskriptiv: "
                     "Sie mittelt Konfigurationen mit gegenläufigen Vorzeichen und ist "
                     "daher kein einzelner Effekt.",
-        "cap_fig5": "Ein Verhältnis über 1 bedeutet, dass der Tuning-Wert optimistisch war.",
+        "cap_fig5": "Ein Verhältnis über 1 bedeutet, dass der Tuning-Wert optimistisch "
+                    "war; der Balken der neuen Startwerte trainiert dieselbe Konfiguration "
+                    "mit demselben Loss wie beim Tuning.",
         "caption_file": "Abbildungsunterschriften",
         "caption_letters": "Die Buchstaben A, B, C bezeichnen die optimierten "
                            "Konfigurationen; der Loss in Klammern ist der, mit dem "
@@ -871,7 +876,10 @@ def _fig_winners_curse(grids, letters, outdir, L):
         for i, letter in enumerate(letters_here):
             sub = df[df["letter"] == letter]
             study = float(sub["study_value"].iloc[0])
-            fresh = float(sub["val_loss_best"].mean())
+            # same objective scale as the study value: only runs trained with
+            # the loss the configuration was tuned under
+            tuned = sub["tuned"].iloc[0]
+            fresh = float(sub.loc[sub["loss"] == tuned, "val_loss_best"].mean())
             top = max(top, study, fresh)
             ax.bar(i - 0.19, study, width=0.36, color="#a9bdd2",
                    label=L["fig5_tuned"] if i == 0 else None, zorder=3)

@@ -606,7 +606,8 @@ def create_final_ds(
     batch_size: int,
     seq_length: int,
     interval: str = "10min",
-    include_full: bool = True
+    include_full: bool = True,
+    prepared_data: dict = None
 ):
     """
     Complete pipeline: load (+ normalize) → split → scale → create DataLoader.
@@ -623,15 +624,21 @@ def create_final_ds(
     :param include_full: If False, the full dataset (x_full, full_dataset,
                          timestamps_full, scaler_y) is not created. It is not needed for the
                          hyperparameter search and saves a lot of memory depending on seq_length.
+    :param prepared_data: Optional output of prepare_data_arrays(). If given, the
+                         expensive preprocessing is skipped and these arrays are used
+                         (useful for running several configs/seeds on the same scenario).
 
     :return: train_loader, val_loader, test_loader,
              train_df, test_df, val_df,
              x_full, full_dataset, timestamps_full, target_transformations, scaler_y
              (with include_full=False, x_full, full_dataset, timestamps_full, and scaler_y are None)
     """
-    data = prepare_data_arrays(
-        stations, measurements, target_features, interval=interval
-    )
+    if prepared_data is None:
+        data = prepare_data_arrays(
+            stations, measurements, target_features, interval=interval
+        )
+    else:
+        data = prepared_data
 
     # Create DataLoader (depends on seq_length and batch_size)
     train_loader, val_loader, test_loader = make_dataloaders(
